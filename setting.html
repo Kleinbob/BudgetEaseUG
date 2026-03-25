@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BudgetEase UG — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#060E1E;--navy-2:#0A1628;--navy-3:#0F2040;--navy-4:#162850;--gold:#F5C518;--gold-light:#FFD740;--gold-dim:#B8960C;--gold-glow:rgba(245,197,24,0.18);--text:#EEF2FF;--text-sub:#7A92BB;--text-dim:#4A6080;--border:rgba(245,197,24,0.15);--border-2:rgba(255,255,255,0.07);--error:#FF5C5C;--success:#34D399;--card-bg:rgba(15,32,64,0.9);--sidebar-w:260px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);overflow:hidden}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--navy-2);border-right:1px solid var(--border-2);display:flex;flex-direction:column;position:relative;z-index:200;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.sidebar::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:.25}
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid var(--border-2)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 14px var(--gold-glow);flex-shrink:0}
+.brand-label{font-family:'Playfair Display',serif;font-size:17px;font-weight:900;letter-spacing:-.3px;color:var(--text);line-height:1.1}.brand-label span{color:var(--gold)}.brand-sub{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.sb-close{display:none;background:none;border:none;color:var(--text-sub);font-size:18px;cursor:pointer;margin-left:auto;padding:4px}
+.user-pill{margin:14px 14px 0;background:var(--navy-3);border:1px solid var(--border);border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:9px}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--navy);flex-shrink:0}
+.user-info{flex:1;min-width:0}.user-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-email{font-size:9.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-nav{padding:16px 10px;flex:1;overflow-y:auto}
+.nav-section-label{font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:0 10px;margin:14px 0 6px}.nav-section-label:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:all .18s;margin-bottom:1px;color:var(--text-sub);font-size:13px;font-weight:500;text-decoration:none;position:relative;border:1px solid transparent}
+.nav-item:hover{background:rgba(245,197,24,.06);color:var(--text)}.nav-item.active{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(245,197,24,.04));color:var(--gold);border-color:rgba(245,197,24,.2)}.nav-item.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--gold);border-radius:0 3px 3px 0}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border-2)}
+.logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--text-sub);font-size:13px;font-weight:500;transition:all .18s;background:none;border:none;width:100%;font-family:'DM Sans',sans-serif}
+.logout-btn:hover{background:rgba(255,92,92,.1);color:var(--error)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:65px;border-bottom:1px solid var(--border-2);flex-shrink:0;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.hamburger{display:none;background:none;border:1px solid var(--border-2);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;color:var(--text-sub);font-size:16px;flex-shrink:0;transition:all .2s}
+.hamburger:hover{border-color:var(--border);color:var(--gold)}
+.topbar-left h2{font-family:'Playfair Display',serif;font-size:19px;font-weight:700}.topbar-left p{font-size:12px;color:var(--text-sub)}
+.topbar-right{display:flex;gap:8px;flex-shrink:0}
+.tb-btn{height:36px;padding:0 16px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif}
+.tb-btn.primary{background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;color:var(--navy);box-shadow:0 3px 12px rgba(245,197,24,.25)}.tb-btn.primary:hover{opacity:.88;transform:translateY(-1px)}
+.content-wrap{flex:1;display:flex;overflow:hidden}
+.stab-panel{width:200px;flex-shrink:0;border-right:1px solid var(--border-2);padding:18px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.stab-sec{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:5px 10px 3px;font-weight:600}
+.stab-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;border:none;background:none;color:var(--text-sub);font-size:12.5px;font-weight:500;width:100%;text-align:left;transition:all .18s;font-family:'DM Sans',sans-serif}
+.stab-btn:hover{background:rgba(245,197,24,.06);color:var(--text)}.stab-btn.active{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(245,197,24,.04));color:var(--gold);border:1px solid rgba(245,197,24,.2)}
+.stab-ico{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.settings-content{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.settings-content::-webkit-scrollbar{width:4px}.settings-content::-webkit-scrollbar-thumb{background:var(--navy-4);border-radius:2px}
+#sideOverlay{display:none;position:fixed;inset:0;background:rgba(6,14,30,.72);z-index:199;backdrop-filter:blur(3px)}
+#sideOverlay.open{display:block}
+.stabs-panel{display:none;flex-direction:column;gap:18px;animation:fadeUp .25s ease}
+.stabs-panel.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* PROFILE HERO */
+.pf-hero{background:linear-gradient(135deg,var(--navy-3),var(--navy-4));border:1px solid var(--border);border-radius:18px;padding:24px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;flex-wrap:wrap}
+.pf-hero::before{content:'';position:absolute;bottom:-50px;right:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,24,.09),transparent 65%)}
+.pf-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dim),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--navy);border:3px solid rgba(245,197,24,.35);box-shadow:0 0 18px rgba(245,197,24,.2);flex-shrink:0}
+.pf-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.pf-email{font-size:12.5px;color:var(--text-sub);margin-bottom:9px}
+.pf-badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600}
+.badge.gold{background:rgba(245,197,24,.14);color:var(--gold);border:1px solid rgba(245,197,24,.28)}
+.badge.green{background:rgba(52,211,153,.12);color:var(--success);border:1px solid rgba(52,211,153,.22)}
+.badge.blue{background:rgba(96,165,250,.12);color:#60A5FA;border:1px solid rgba(96,165,250,.22)}
+.pf-stats{display:flex;gap:16px;margin-left:auto;text-align:center;flex-wrap:wrap}
+.pfs-val{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--gold)}
+.pfs-lbl{font-size:10px;color:var(--text-sub);margin-top:1px}
+/* FORM SECTION */
+.form-sec{background:var(--card-bg);border:1px solid var(--border-2);border-radius:16px;padding:20px}
+.fs-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--border-2)}
+.fs-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fgrid.c1{grid-template-columns:1fr}
+.ff{display:flex;flex-direction:column;gap:5px}
+.ff label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-sub)}
+.fi,.fs{background:rgba(255,255,255,.05);border:1px solid var(--border-2);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;-webkit-appearance:none}
+.fi:focus,.fs:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,24,.1)}.fi::placeholder{color:var(--text-dim)}.fs option{background:var(--navy-3)}
+/* TOGGLES */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-2);gap:14px}
+.toggle-row:last-child{border-bottom:none}
+.tinfo-title{font-size:13px;font-weight:500;margin-bottom:1px}
+.tinfo-desc{font-size:11px;color:var(--text-sub)}
+.toggle-sw{position:relative;width:42px;height:23px;flex-shrink:0}
+.toggle-sw input{opacity:0;width:0;height:0;position:absolute}
+.toggle-sl{position:absolute;inset:0;background:rgba(255,255,255,.1);border:1px solid var(--border-2);border-radius:23px;cursor:pointer;transition:all .25s}
+.toggle-sl::before{content:'';position:absolute;width:17px;height:17px;left:2px;top:2px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle-sw input:checked+.toggle-sl{background:var(--gold);border-color:var(--gold-dim)}
+.toggle-sw input:checked+.toggle-sl::before{transform:translateX(19px);background:var(--navy)}
+/* SEC ITEMS */
+.sec-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-2)}
+.sec-item:last-child{border-bottom:none}
+.sec-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sec-info{flex:1}
+.sec-title{font-size:13px;font-weight:500;margin-bottom:1px}.sec-desc{font-size:11px;color:var(--text-sub)}
+.sec-btn{padding:6px 14px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-sub);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+.sec-btn:hover{border-color:var(--gold);color:var(--gold)}
+/* BANK SELECTOR MODAL */
+.bank-modal{position:fixed;inset:0;background:rgba(6,14,30,.85);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:all .3s}
+.bank-modal.show{opacity:1;visibility:visible}
+.bank-modal-content{background:var(--navy-2);border:1px solid var(--border);border-radius:20px;width:90%;max-width:500px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column}
+.bank-modal-header{padding:24px 24px 0;border-bottom:1px solid var(--border-2)}
+.bank-modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.bank-modal-subtitle{font-size:13px;color:var(--text-sub);margin-bottom:20px}
+.bank-modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border-2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-sub);transition:all .2s}
+.bank-modal-close:hover{background:rgba(255,92,92,.1);border-color:var(--error);color:var(--error)}
+.bank-modal-body{flex:1;overflow-y:auto;padding:20px 24px}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.bank-option{background:var(--navy-3);border:1px solid var(--border-2);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;text-align:center}
+.bank-option:hover{border-color:var(--gold);background:rgba(245,197,24,.05)}
+.bank-option.selected{border-color:var(--gold);background:rgba(245,197,24,.08)}
+.bank-logo{font-size:24px;margin-bottom:4px}
+.bank-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.bank-type{font-size:10px;color:var(--text-sub);text-transform:uppercase;letter-spacing:1px}
+.bank-modal-footer{padding:0 24px 24px;border-top:1px solid var(--border-2);margin-top:20px}
+.bank-modal-footer{display:flex;gap:12px;justify-content:flex-end}
+.btn-cancel{padding:10px 20px;border:1px solid var(--border-2);border-radius:10px;background:transparent;color:var(--text-sub);font-size:13px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{border-color:var(--error);color:var(--error)}
+.btn-link{padding:10px 24px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;border-radius:10px;color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-link:hover{opacity:.9;transform:translateY(-1px)}
+/* SAVE STRIP */
+.save-strip{display:flex;justify-content:flex-end;gap:9px;margin-top:6px}
+.btn-save{padding:11px 22px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;border-radius:10px;color:var(--navy);font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .15s}
+.btn-save:hover{opacity:.88;transform:translateY(-1px)}
+.btn-discard{padding:11px 16px;background:transparent;border:1px solid var(--border-2);border-radius:10px;color:var(--text-sub);font-family:'DM Sans',sans-serif;font-size:13.5px;cursor:pointer;transition:all .2s}
+.btn-discard:hover{border-color:var(--error);color:var(--error)}
+/* DANGER */
+.danger-sec{background:rgba(255,92,92,.04);border:1px solid rgba(255,92,92,.2);border-radius:16px;padding:20px}
+.dz-hd{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--error);margin-bottom:14px}
+.dz-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,92,92,.1);gap:12px}
+.dz-item:last-child{border-bottom:none}
+.dz-title{font-size:13px;font-weight:500;margin-bottom:1px}.dz-desc{font-size:11px;color:var(--text-sub)}
+.dz-btn{padding:7px 14px;border:1px solid var(--error);border-radius:8px;background:transparent;color:var(--error);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .2s;white-space:nowrap;flex-shrink:0}
+.dz-btn:hover{background:rgba(255,92,92,.1)}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);padding:12px 24px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.ok{background:var(--success);color:#fff}.toast.err{background:var(--error);color:#fff}.toast.info{background:var(--gold);color:var(--navy)}
+@media(max-width:1100px){.stab-panel{width:170px}.fgrid{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.4)}.sidebar.open{transform:translateX(0)}.sb-close{display:flex!important}.hamburger{display:flex!important}.topbar{padding:0 16px}
+  .stab-panel{width:auto;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--border-2);padding:10px 12px;height:auto;overflow-x:auto}
+  .stab-sec{display:none}.settings-content{padding:16px}
+}
+@media(max-width:560px){.pf-stats{display:none}.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="brand-row"><div class="brand-icon">💰</div><div><div class="brand-label">Budget<span>Ease</span> UG</div><div class="brand-sub">Smart Budgeting</div></div><button class="sb-close" id="sb-close">✕</button></div></div>
+    <div class="user-pill"><div class="user-avatar" id="sb-avatar">JD</div><div class="user-info"><div class="user-name" id="sb-name">Loading...</div><div class="user-email" id="sb-email">...</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="expenseManager.html"><span class="nav-icon">💳</span> Expense Manager</a>
+      <a class="nav-item" href="savings.html"><span class="nav-icon">🏦</span> Savings</a>
+      <a class="nav-item active" href="setting.html"><span class="nav-icon">⚙️</span> Settings</a>
+      <div class="nav-section-label">Quick Pay</div>
+      <a class="nav-item" href="https://faras.app" target="_blank"><span class="nav-icon">🚗</span> FARAS UG</a>
+      <a class="nav-item" href="https://safeboda.com" target="_blank"><span class="nav-icon">🛵</span> SafeBoda</a>
+      <a class="nav-item" href="https://glovoapp.com/ug" target="_blank"><span class="nav-icon">🍔</span> Glovo</a>
+      <a class="nav-item" href="https://jumia.co.ug" target="_blank"><span class="nav-icon">🛒</span> Jumia UG</a>
+      <a class="nav-item" href="https://mtn.co.ug" target="_blank"><span class="nav-icon">📱</span> MTN UG</a>
+      <a class="nav-item" href="https://airtel.co.ug" target="_blank"><span class="nav-icon">📶</span> Airtel UG</a>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="API.logout();window.location.href='BudgetEaseUg.html'"><span class="nav-icon">🚪</span> Sign Out</button></div>
+  </aside>
+  <div id="sideOverlay"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><button class="hamburger" id="hamburger">☰</button><div><h2>Profile & Settings ⚙️</h2><p>Manage your account and preferences</p></div></div>
+      <div class="topbar-right"><button class="tb-btn primary" onclick="saveProfile()">💾 Save Changes</button></div>
+    </div>
+
+    <div class="content-wrap">
+      <!-- SETTINGS TABS -->
+      <div class="stab-panel">
+        <div class="stab-sec">Account</div>
+        <button class="stab-btn active" onclick="showStab('profile',this)"><span class="stab-ico">👤</span> My Profile</button>
+        <button class="stab-btn" onclick="showStab('security',this)"><span class="stab-ico">🔒</span> Security</button>
+        <button class="stab-btn" onclick="showStab('banking',this)"><span class="stab-ico">🏦</span> Banking</button>
+        <button class="stab-btn" onclick="showStab('loans',this)"><span class="stab-ico">💰</span> Loans</button>
+        <div class="stab-sec">Preferences</div>
+        <button class="stab-btn" onclick="showStab('notifs',this)"><span class="stab-ico">🔔</span> Notifications</button>
+        <button class="stab-btn" onclick="showStab('budget',this)"><span class="stab-ico">📊</span> Budget Rules</button>
+        <div class="stab-sec">More</div>
+        <button class="stab-btn" onclick="showStab('danger',this)"><span class="stab-ico">⚠️</span> Danger Zone</button>
+      </div>
+
+      <div class="settings-content">
+
+        <!-- PROFILE -->
+        <div class="stabs-panel active" id="stab-profile">
+          <div class="pf-hero">
+            <div class="pf-avatar" id="pf-av">JD</div>
+            <div>
+              <div class="pf-name" id="pf-name-disp">John Doe</div>
+              <div class="pf-email" id="pf-email-disp">john.doe@gmail.com</div>
+              <div class="pf-badges"><span class="badge gold">⭐ Premium</span><span class="badge green">✓ Verified</span><span class="badge blue">🇺🇬 Uganda</span></div>
+            </div>
+            <div class="pf-stats">
+              <div><div class="pfs-val">7</div><div class="pfs-lbl">Months</div></div>
+              <div><div class="pfs-val">UGX 1.75M</div><div class="pfs-lbl">Saved</div></div>
+              <div><div class="pfs-val" id="pf-goals-ct">0</div><div class="pfs-lbl">Goals</div></div>
+            </div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">👤 Personal Information</div></div>
+            <div class="fgrid">
+              <div class="ff"><label>First Name</label><input class="fi" id="pf-fn" placeholder="First name"/></div>
+              <div class="ff"><label>Last Name</label><input class="fi" id="pf-ln" placeholder="Last name"/></div>
+              <div class="ff"><label>Email</label><input class="fi" id="pf-em" type="email" placeholder="Email address"/></div>
+              <div class="ff"><label>Phone</label><input class="fi" id="pf-ph" placeholder="+256 7XX XXX XXX"/></div>
+              <div class="ff"><label>Country</label><select class="fs"><option selected>🇺🇬 Uganda</option><option>🇰🇪 Kenya</option><option>🇹🇿 Tanzania</option></select></div>
+              <div class="ff"><label>City</label><input class="fi" value="Kampala"/></div>
+            </div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">💰 Income Settings</div></div>
+            <div class="fgrid">
+              <div class="ff"><label>Monthly Income (UGX)</label><input class="fi" id="pf-income" type="number" placeholder="0" oninput="previewIncome()"/></div>
+              <div class="ff"><label>Auto-Savings Rate (%)</label><input class="fi" type="number" value="10" min="1" max="50"/></div>
+              <div class="ff"><label>Income Source</label><select class="fs"><option selected>Salary</option><option>Business</option><option>Freelance</option></select></div>
+              <div class="ff"><label>Pay Day</label><select class="fs"><option>1st of month</option><option selected>20th of month</option><option>Last day</option></select></div>
+            </div>
+          </div>
+          <div class="save-strip">
+            <button class="btn-discard" onclick="loadUserData()">Discard</button>
+            <button class="btn-save" onclick="saveProfile()">💾 Save Profile</button>
+          </div>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="stabs-panel" id="stab-security">
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">🔑 Authentication</div></div>
+            <div class="sec-item"><div class="sec-ico" style="background:rgba(245,197,24,.1)">🔑</div><div class="sec-info"><div class="sec-title">Password</div><div class="sec-desc">Last changed 3 months ago</div></div><button class="sec-btn" onclick="showToast('🔑 Reset email sent!','info')">Change</button></div>
+            <div class="sec-item"><div class="sec-ico" style="background:rgba(52,211,153,.1)">📱</div><div class="sec-info"><div class="sec-title">Two-Factor Authentication</div><div class="sec-desc">SMS or authenticator app</div></div><span class="badge green" style="margin-right:8px">Enabled</span><button class="sec-btn" onclick="showToast('2FA configured','ok')">Configure</button></div>
+            <div class="sec-item"><div class="sec-ico" style="background:rgba(96,165,250,.1)">🔐</div><div class="sec-info"><div class="sec-title">Biometric Login</div><div class="sec-desc">Fingerprint / Face ID</div></div><button class="sec-btn" onclick="showToast('Biometric enabled!','ok')">Enable</button></div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">📟 Change Password</div></div>
+            <div class="fgrid c1">
+              <div class="ff"><label>Current Password</label><input class="fi" type="password" placeholder="Current password"/></div>
+              <div class="ff"><label>New Password</label><input class="fi" type="password" placeholder="Min 8 chars with number"/></div>
+              <div class="ff"><label>Confirm Password</label><input class="fi" type="password" placeholder="Repeat new password"/></div>
+            </div>
+            <div class="save-strip"><button class="btn-save" onclick="showToast('🔐 Password updated!','ok')">Update Password</button></div>
+          </div>
+        </div>
+
+        <!-- BANKING -->
+        <div class="stabs-panel" id="stab-banking">
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">🏦 Linked Accounts</div><button class="sec-btn" onclick="showBankSelector()">+ Link Account</button></div>
+            <div id="linked-accounts">
+              <!-- Linked accounts will be populated here -->
+            </div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">⚙️ Auto-Savings Settings</div></div>
+            <div class="fgrid">
+              <div class="ff"><label>Savings Destination</label><select class="fs" id="savings-destination"><option selected disabled>Choose account...</option></select></div>
+              <div class="ff"><label>Transfer Day</label><select class="fs"><option>Same as payday</option><option selected>1 day after payday</option><option>End of month</option></select></div>
+            </div>
+            <div class="save-strip"><button class="btn-save" onclick="showToast('💾 Banking settings saved!','ok')">Save</button></div>
+          </div>
+        </div>
+
+        <!-- LOANS -->
+        <div class="stabs-panel" id="stab-loans">
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">💰 Loan Offers</div><button class="sec-btn" onclick="showLoanApplication()">Apply for Loan</button></div>
+            <div id="loans-list">
+              <!-- Loans will be listed here -->
+            </div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">📊 Loan Calculator</div></div>
+            <div class="fgrid">
+              <div class="ff"><label>Loan Amount (UGX)</label><input class="fi" id="calc-amount" type="number" placeholder="e.g. 500000" oninput="calculateLoan()"/></div>
+              <div class="ff"><label>Duration (Months)</label><input class="fi" id="calc-months" type="number" placeholder="e.g. 6" oninput="calculateLoan()"/></div>
+              <div class="ff"><label>Interest Rate</label><input class="fi" value="7%" readonly/></div>
+              <div class="ff"><label>Total Repayment</label><input class="fi" id="calc-total" readonly/></div>
+            </div>
+          </div>
+        </div>
+        <div class="stabs-panel" id="stab-notifs">
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">📧 Email Notifications</div></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Monthly Budget Report</div><div class="tinfo-desc">Summary of monthly finances</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Savings Deposit Confirmation</div><div class="tinfo-desc">When your 10% savings are transferred</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Goal Milestone Alerts</div><div class="tinfo-desc">When you hit savings milestones</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Weekly Spending Digest</div><div class="tinfo-desc">Weekly summary of expense activity</div></div><label class="toggle-sw"><input type="checkbox"/><span class="toggle-sl"></span></label></div>
+          </div>
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">📱 Push & SMS</div></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Over-Budget Warning</div><div class="tinfo-desc">Alert when you exceed 80% of budget</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Large Expense Alert</div><div class="tinfo-desc">When a single expense exceeds UGX 200,000</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+            <div class="toggle-row"><div><div class="tinfo-title">Security Alerts</div><div class="tinfo-desc">Suspicious account activity</div></div><label class="toggle-sw"><input type="checkbox" checked/><span class="toggle-sl"></span></label></div>
+          </div>
+          <div class="save-strip"><button class="btn-save" onclick="showToast('🔔 Notification preferences saved!','ok')">Save Preferences</button></div>
+        </div>
+
+        <!-- BUDGET RULES -->
+        <div class="stabs-panel" id="stab-budget">
+          <div class="form-sec">
+            <div class="fs-hd"><div class="fs-title">📊 Budget Distribution Rules</div></div>
+            <div style="font-size:12px;color:var(--text-sub);margin-bottom:15px">Set the % of spendable income for each category. Should total 100%.</div>
+            <div id="budget-rules"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--border-2);margin-top:6px"><span style="font-size:12px;color:var(--text-sub)">Remaining:</span><span style="font-size:14px;font-weight:700" id="rules-remain">0%</span></div>
+          </div>
+          <div class="save-strip"><button class="btn-save" onclick="showToast('📊 Budget rules saved!','ok')">Save Rules</button></div>
+        </div>
+
+        <!-- DANGER -->
+        <div class="stabs-panel" id="stab-danger">
+          <div class="danger-sec">
+            <div class="dz-hd">⚠️ Danger Zone</div>
+            <div class="dz-item"><div><div class="dz-title">Clear All Expense Data</div><div class="dz-desc">Permanently deletes all recorded expenses</div></div><button class="dz-btn" onclick="clearExpenses()">Clear Expenses</button></div>
+            <div class="dz-item"><div><div class="dz-title">Reset Budget Categories</div><div class="dz-desc">Resets all allocations to defaults</div></div><button class="dz-btn" onclick="resetBudget()">Reset Budget</button></div>
+            <div class="dz-item"><div><div class="dz-title">Deactivate Account</div><div class="dz-desc">Temporarily disable your account</div></div><button class="dz-btn" onclick="showToast('Deactivation submitted','err')">Deactivate</button></div>
+            <div class="dz-item"><div><div class="dz-title">Delete Account</div><div class="dz-desc">Permanently deletes your account and all data</div></div><button class="dz-btn" onclick="showToast('⛔ Contact support to delete account','err')">Delete Account</button></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BANK SELECTOR MODAL -->
+<div class="bank-modal" id="bank-modal">
+  <div class="bank-modal-content">
+    <div class="bank-modal-header">
+      <div class="bank-modal-title">🏦 Link Your Bank Account</div>
+      <div class="bank-modal-subtitle">Choose your bank or mobile money provider to connect</div>
+      <button class="bank-modal-close" onclick="closeBankModal()">✕</button>
+    </div>
+    <div class="bank-modal-body">
+      <div class="bank-grid" id="bank-grid">
+        <!-- Bank options will be populated here -->
+      </div>
+    </div>
+    <div class="bank-modal-footer">
+      <button class="btn-cancel" onclick="closeBankModal()">Cancel</button>
+      <button class="btn-link" onclick="linkSelectedBank()" id="link-btn" disabled>Link Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOAN APPLICATION MODAL -->
+<div class="bank-modal" id="loan-modal">
+  <div class="bank-modal-content">
+    <div class="bank-modal-header">
+      <div class="bank-modal-title">💰 Apply for Loan</div>
+      <div class="bank-modal-subtitle">Get quick access to funds with 7% monthly interest</div>
+      <button class="bank-modal-close" onclick="closeLoanModal()">✕</button>
+    </div>
+    <div class="bank-modal-body">
+      <div class="fgrid">
+        <div class="ff"><label>Loan Amount (UGX)</label><input class="fi" id="loan-amount" type="number" placeholder="Min 100,000 - Max 5,000,000"/></div>
+        <div class="ff"><label>Duration (Months)</label><input class="fi" id="loan-months" type="number" placeholder="1-12 months"/></div>
+        <div class="ff"><label>Purpose</label><select class="fs" id="loan-purpose"><option>Business</option><option>Education</option><option>Medical</option><option>Personal</option><option>Other</option></select></div>
+        <div class="ff"><label>Monthly Income (UGX)</label><input class="fi" id="loan-income" type="number" placeholder="Your monthly income"/></div>
+      </div>
+      <div style="margin-top:20px;padding:15px;background:rgba(245,197,24,.1);border-radius:10px;border:1px solid rgba(245,197,24,.2)">
+        <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px">Loan Summary:</div>
+        <div id="loan-summary" style="font-size:13px;color:var(--text)">Enter amount and duration to see summary</div>
+      </div>
+    </div>
+    <div class="bank-modal-footer">
+      <button class="btn-cancel" onclick="closeLoanModal()">Cancel</button>
+      <button class="btn-link" onclick="applyForLoan()" id="apply-btn">Apply for Loan</button>
+    </div>
+  </div>
+</div>
+
+<script src="db.js"></script>
+<script src="flutterwave.js"></script>
+<script src="test-banking.js"></script>
+<script>
+API.requireAuth();
+API.seedDefaults();
+
+const DEF_RULES=[{cat:'housing',pct:30},{cat:'food',pct:20},{cat:'transport',pct:15},{cat:'utilities',pct:10},{cat:'education',pct:10},{cat:'entertainment',pct:5}];
+let rules=[...DEF_RULES.map(r=>({...r}))];
+// Ugandan Banks and Mobile Money Providers
+const UGANDAN_BANKS = [
+  { id: 'stanbic', name: 'Stanbic Bank Uganda', type: 'bank', emoji: '🏛️', color: '#1e3a8a' },
+  { id: 'absa', name: 'ABSA Bank Uganda', type: 'bank', emoji: '🏦', color: '#dc2626' },
+  { id: 'centenary', name: 'Centenary Bank', type: 'bank', emoji: '🏛️', color: '#059669' },
+  { id: 'dtb', name: 'Diamond Trust Bank', type: 'bank', emoji: '💎', color: '#7c3aed' },
+  { id: 'scb', name: 'Standard Chartered', type: 'bank', emoji: '🏦', color: '#ea580c' },
+  { id: 'pearl', name: 'Pearl Bank', type: 'bank', emoji: '🐚', color: '#db2777' },
+  { id: 'dfcu', name: 'DFCU Bank', type: 'bank', emoji: '🏛️', color: '#2563eb' },
+  { id: 'equity', name: 'Equity Bank Uganda', type: 'bank', emoji: '🏦', color: '#16a34a' },
+  { id: 'boa', name: 'Bank of Africa', type: 'bank', emoji: '🌍', color: '#ca8a04' },
+  { id: 'orient', name: 'Orient Bank', type: 'bank', emoji: '🌅', color: '#c2410c' },
+  { id: 'ftb', name: 'Finance Trust Bank', type: 'bank', emoji: '💰', color: '#7c2d12' },
+  { id: 'postbank', name: 'PostBank Uganda', type: 'bank', emoji: '📮', color: '#374151' },
+  { id: 'hfb', name: 'Housing Finance Bank', type: 'bank', emoji: '🏠', color: '#1e40af' },
+  { id: 'mtn', name: 'MTN Mobile Money', type: 'mobile', emoji: '📱', color: '#f59e0b' },
+  { id: 'airtel', name: 'Airtel Money', type: 'mobile', emoji: '📡', color: '#ef4444' }
+];
+
+let selectedBank = null;
+
+function showBankSelector() {
+  selectedBank = null;
+  document.getElementById('link-btn').disabled = true;
+  document.getElementById('link-btn').textContent = 'Link Account';
+
+  const bankGrid = document.getElementById('bank-grid');
+  bankGrid.innerHTML = UGANDAN_BANKS.map(bank => `
+    <div class="bank-option" onclick="selectBank('${bank.id}')" data-bank-id="${bank.id}">
+      <div class="bank-logo">${bank.emoji}</div>
+      <div class="bank-name">${bank.name}</div>
+      <div class="bank-type">${bank.type}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('bank-modal').classList.add('show');
+}
+
+function closeBankModal() {
+  document.getElementById('bank-modal').classList.remove('show');
+  selectedBank = null;
+}
+
+function selectBank(bankId) {
+  // Remove previous selection
+  document.querySelectorAll('.bank-option').forEach(opt => opt.classList.remove('selected'));
+
+  // Select new bank
+  const option = document.querySelector(`[data-bank-id="${bankId}"]`);
+  option.classList.add('selected');
+
+  selectedBank = UGANDAN_BANKS.find(b => b.id === bankId);
+  document.getElementById('link-btn').disabled = false;
+  document.getElementById('link-btn').textContent = `Link ${selectedBank.name}`;
+}
+
+function linkSelectedBank() {
+  if (!selectedBank) return;
+
+  // Use Flutterwave integration
+  document.getElementById('link-btn').textContent = '🔗 Connecting...';
+  document.getElementById('link-btn').disabled = true;
+
+  FlutterwaveIntegration.linkAccount(selectedBank.id).then(result => {
+    if (result.success) {
+      // Add to linked accounts
+      addLinkedAccount(selectedBank);
+      closeBankModal();
+      showToast(`✅ ${selectedBank.name} linked successfully!`, 'ok');
+      updateSavingsDestinations();
+    } else {
+      showToast('❌ Failed to link account. Please try again.', 'err');
+      document.getElementById('link-btn').disabled = false;
+      document.getElementById('link-btn').textContent = `Link ${selectedBank.name}`;
+    }
+  }).catch(error => {
+    console.error('Bank linking error:', error);
+    showToast('❌ Connection error. Please try again.', 'err');
+    document.getElementById('link-btn').disabled = false;
+    document.getElementById('link-btn').textContent = `Link ${selectedBank.name}`;
+  });
+}
+
+function addLinkedAccount(bank) {
+  const accounts = getLinkedAccounts();
+  const newAccount = {
+    id: bank.id,
+    name: bank.name,
+    type: bank.type,
+    emoji: bank.emoji,
+    accountNumber: generateAccountNumber(bank.type),
+    isPrimary: accounts.length === 0 // First account is primary
+  };
+
+  accounts.push(newAccount);
+  saveLinkedAccounts(accounts);
+  renderLinkedAccounts();
+}
+
+function getLinkedAccounts() {
+  const u = API.currentUser();
+  if (!u) return [];
+  return DB.get('linked_accounts_' + u.id, []);
+}
+
+function saveLinkedAccounts(accounts) {
+  const u = API.currentUser();
+  if (!u) return;
+  DB.set('linked_accounts_' + u.id, accounts);
+}
+
+function renderLinkedAccounts() {
+  const accounts = getLinkedAccounts();
+  const container = document.getElementById('linked-accounts');
+
+  if (accounts.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub)">No linked accounts yet. Click "Link Account" to get started.</div>';
+    return;
+  }
+
+  container.innerHTML = accounts.map(account => `
+    <div class="bank-item">
+      <span style="font-size:20px">${account.emoji}</span>
+      <div style="flex:1">
+        <div class="bank-nm">
+          ${account.name}
+          ${account.isPrimary ? '<span class="badge gold" style="margin-left:6px">Primary</span>' : ''}
+        </div>
+        <div class="bank-no">${account.accountNumber}</div>
+      </div>
+      <button class="sec-btn" onclick="showToast('${account.name} settings','info')">Edit</button>
+    </div>
+  `).join('');
+}
+
+function updateSavingsDestinations() {
+  const accounts = getLinkedAccounts();
+  const select = document.getElementById('savings-destination');
+
+  select.innerHTML = '<option selected disabled>Choose account...</option>' +
+    accounts.map(account => `<option value="${account.id}">${account.name} — ${account.accountNumber}</option>`).join('');
+}
+
+function generateAccountNumber(type) {
+  if (type === 'mobile') {
+    // Generate Ugandan phone number format
+    const prefixes = ['701', '702', '703', '704', '705', '752', '753', '754', '755'];
+    const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const number = Math.floor(Math.random() * 900000) + 100000;
+    return `+256 ${prefix} ${number.toString().slice(0,3)} ${number.toString().slice(3)}`;
+  } else {
+    // Generate bank account number (masked)
+    return `**** **** **** ${Math.floor(Math.random() * 9000) + 1000}`;
+  }
+}
+
+// Loan Functions
+function showLoanApplication() {
+  document.getElementById('loan-modal').classList.add('show');
+  calculateLoanSummary(); // Initial calculation
+}
+
+function closeLoanModal() {
+  document.getElementById('loan-modal').classList.remove('show');
+  // Clear form
+  document.getElementById('loan-amount').value = '';
+  document.getElementById('loan-months').value = '';
+  document.getElementById('loan-purpose').value = 'Business';
+  document.getElementById('loan-income').value = '';
+  document.getElementById('loan-summary').innerHTML = 'Enter amount and duration to see summary';
+}
+
+function calculateLoan() {
+  const amount = parseFloat(document.getElementById('calc-amount').value) || 0;
+  const months = parseInt(document.getElementById('calc-months').value) || 0;
+  const interestRate = 0.07; // 7% per month
+  const total = amount * (1 + interestRate * months);
+  document.getElementById('calc-total').value = total.toLocaleString() + ' UGX';
+}
+
+function calculateLoanSummary() {
+  const amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+  const months = parseInt(document.getElementById('loan-months').value) || 0;
+  const interestRate = 0.07; // 7% per month
+  const interest = amount * interestRate * months;
+  const total = amount + interest;
+  const monthlyPayment = total / months;
+
+  if (amount > 0 && months > 0) {
+    document.getElementById('loan-summary').innerHTML = `
+      <div>Principal: ${amount.toLocaleString()} UGX</div>
+      <div>Interest (${interestRate * 100}% × ${months} months): ${interest.toLocaleString()} UGX</div>
+      <div><strong>Total Repayment: ${total.toLocaleString()} UGX</strong></div>
+      <div>Monthly Payment: ${monthlyPayment.toLocaleString()} UGX</div>
+    `;
+  } else {
+    document.getElementById('loan-summary').innerHTML = 'Enter amount and duration to see summary';
+  }
+}
+
+// Add event listeners for loan calculation
+document.getElementById('loan-amount').addEventListener('input', calculateLoanSummary);
+document.getElementById('loan-months').addEventListener('input', calculateLoanSummary);
+
+function applyForLoan() {
+  const amount = parseFloat(document.getElementById('loan-amount').value);
+  const months = parseInt(document.getElementById('loan-months').value);
+  const purpose = document.getElementById('loan-purpose').value;
+  const income = parseFloat(document.getElementById('loan-income').value);
+
+  // Validation
+  if (!amount || amount < 100000 || amount > 5000000) {
+    showToast('Loan amount must be between 100,000 and 5,000,000 UGX', 'err');
+    return;
+  }
+  if (!months || months < 1 || months > 12) {
+    showToast('Duration must be between 1 and 12 months', 'err');
+    return;
+  }
+  if (!income || income < amount / months) {
+    showToast('Monthly income must be sufficient to cover repayments', 'err');
+    return;
+  }
+
+  // Calculate loan details
+  const interestRate = 0.07;
+  const interest = amount * interestRate * months;
+  const total = amount + interest;
+
+  // Create loan application
+  const loan = {
+    id: Date.now(),
+    amount: amount,
+    months: months,
+    purpose: purpose,
+    interest: interest,
+    total: total,
+    monthlyPayment: total / months,
+    status: 'pending', // pending, approved, rejected, active, paid
+    appliedDate: new Date().toISOString(),
+    approvedDate: null,
+    nextPaymentDate: null
+  };
+
+  // Save loan
+  const loans = getLoans();
+  loans.push(loan);
+  saveLoans(loans);
+
+  closeLoanModal();
+  renderLoans();
+  showToast('💰 Loan application submitted! We will review it within 24 hours.', 'ok');
+}
+
+function getLoans() {
+  const u = API.currentUser();
+  if (!u) return [];
+  return DB.get('loans_' + u.id, []);
+}
+
+function saveLoans(loans) {
+  const u = API.currentUser();
+  if (!u) return;
+  DB.set('loans_' + u.id, loans);
+}
+
+function renderLoans() {
+  const loans = getLoans();
+  const container = document.getElementById('loans-list');
+
+  if (loans.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub)">No loan applications yet. Apply for your first loan above.</div>';
+    return;
+  }
+
+  container.innerHTML = loans.map(loan => `
+    <div class="bank-item">
+      <span style="font-size:20px">💰</span>
+      <div style="flex:1">
+        <div class="bank-nm">
+          ${loan.purpose} Loan - ${loan.amount.toLocaleString()} UGX
+          <span class="badge ${loan.status === 'approved' ? 'green' : loan.status === 'pending' ? 'gold' : 'blue'}" style="margin-left:6px">${loan.status}</span>
+        </div>
+        <div class="bank-no">${loan.months} months • Monthly: ${loan.monthlyPayment.toLocaleString()} UGX</div>
+      </div>
+      <button class="sec-btn" onclick="showLoanDetails(${loan.id})">View Details</button>
+    </div>
+  `).join('');
+}
+
+function showLoanDetails(loanId) {
+  const loans = getLoans();
+  const loan = loans.find(l => l.id === loanId);
+  if (!loan) return;
+
+  const details = `
+    Amount: ${loan.amount.toLocaleString()} UGX\n
+    Duration: ${loan.months} months\n
+    Interest: ${loan.interest.toLocaleString()} UGX\n
+    Total: ${loan.total.toLocaleString()} UGX\n
+    Monthly Payment: ${loan.monthlyPayment.toLocaleString()} UGX\n
+    Status: ${loan.status}\n
+    Applied: ${new Date(loan.appliedDate).toLocaleDateString()}
+  `;
+  alert(details); // Simple alert for now, could be a modal
+}
+function init(){
+  initMobileSidebar(); fillSidebarUser();
+  loadUserData();
+  renderBudgetRules();
+  renderLinkedAccounts();
+  updateSavingsDestinations();
+  renderLoans();
+  FlutterwaveIntegration.init(); // Initialize Flutterwave
+  document.getElementById('pf-goals-ct').textContent=API.getGoals().length;
+}
+
+function loadUserData(){
+  const u=API.currentUser(); if(!u) return;
+  document.getElementById('pf-fn').value=u.firstName||'';
+  document.getElementById('pf-ln').value=u.lastName||'';
+  document.getElementById('pf-em').value=u.email||'';
+  document.getElementById('pf-ph').value=u.phone||'';
+  document.getElementById('pf-income').value=u.income||2500000;
+  document.getElementById('pf-av').textContent=initials(u);
+  document.getElementById('pf-name-disp').textContent=(u.firstName||'')+' '+(u.lastName||'');
+  document.getElementById('pf-email-disp').textContent=u.email||'';
+}
+
+function previewIncome(){}
+
+function saveProfile(){
+  const fn=document.getElementById('pf-fn').value.trim();
+  const ln=document.getElementById('pf-ln').value.trim();
+  const em=document.getElementById('pf-em').value.trim();
+  const ph=document.getElementById('pf-ph').value.trim();
+  const inc=parseFloat(document.getElementById('pf-income').value)||0;
+  if(!fn||!ln){showToast('Name fields are required','err');return;}
+  API.updateUser({firstName:fn,lastName:ln,email:em,phone:ph,income:inc});
+  loadUserData(); fillSidebarUser();
+  showToast('💾 Profile saved!','ok');
+}
+
+function showStab(id,btn){
+  document.querySelectorAll('.stabs-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.stab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('stab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderBudgetRules(){
+  const el=document.getElementById('budget-rules'); if(!el) return;
+  el.innerHTML=rules.map((r,i)=>{
+    const c=CATS[r.cat]||CATS.other;
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-2)">
+      <div style="width:28px;height:28px;border-radius:7px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">${c.emoji}</div>
+      <span style="flex:1;font-size:13px;font-weight:500">${c.label}</span>
+      <input type="number" value="${r.pct}" min="0" max="100" style="width:56px;background:rgba(255,255,255,.05);border:1px solid var(--border-2);border-radius:8px;padding:5px 9px;color:var(--text);font-size:13px;outline:none;text-align:center;font-family:'DM Sans',sans-serif" oninput="updateRule(${i},this.value)" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border-2)'"/>
+      <span style="font-size:11px;color:var(--text-sub)">%</span>
+    </div>`;
+  }).join('');
+  updateRemain();
+}
+
+function updateRule(i,v){rules[i].pct=Math.max(0,Math.min(100,parseFloat(v)||0));updateRemain();}
+function updateRemain(){
+  const t=rules.reduce((s,r)=>s+r.pct,0), rem=100-t;
+  const el=document.getElementById('rules-remain'); if(!el) return;
+  el.textContent=rem+'%'; el.style.color=rem===0?'var(--success)':rem<0?'var(--error)':'var(--gold)';
+}
+
+function clearExpenses(){
+  const u=API.currentUser(); if(!u) return;
+  if(confirm('Clear ALL expense data? This cannot be undone.')){
+    localStorage.removeItem('be_exp_'+u.id);
+    showToast('All expenses cleared','err');
+  }
+}
+function resetBudget(){rules=[...DEF_RULES.map(r=>({...r}))];renderBudgetRules();showToast('Budget rules reset to defaults','info');}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Initialize Git Repository",
+			"type": "shell",
+			"command": "git init && git config user.name \"BudgetEase User\" && git config user.email \"user@budgetease.com\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

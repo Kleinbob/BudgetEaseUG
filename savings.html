@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BudgetEase UG — Savings</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#060E1E;--navy-2:#0A1628;--navy-3:#0F2040;--navy-4:#162850;--gold:#F5C518;--gold-light:#FFD740;--gold-dim:#B8960C;--gold-glow:rgba(245,197,24,0.18);--text:#EEF2FF;--text-sub:#7A92BB;--text-dim:#4A6080;--border:rgba(245,197,24,0.15);--border-2:rgba(255,255,255,0.07);--error:#FF5C5C;--success:#34D399;--card-bg:rgba(15,32,64,0.9);--sidebar-w:260px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);overflow:hidden}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--navy-2);border-right:1px solid var(--border-2);display:flex;flex-direction:column;position:relative;z-index:200;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.sidebar::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:.25}
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid var(--border-2)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 14px var(--gold-glow);flex-shrink:0}
+.brand-label{font-family:'Playfair Display',serif;font-size:17px;font-weight:900;letter-spacing:-.3px;color:var(--text);line-height:1.1}.brand-label span{color:var(--gold)}.brand-sub{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.sb-close{display:none;background:none;border:none;color:var(--text-sub);font-size:18px;cursor:pointer;margin-left:auto;padding:4px}
+.user-pill{margin:14px 14px 0;background:var(--navy-3);border:1px solid var(--border);border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:9px}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--navy);flex-shrink:0}
+.user-info{flex:1;min-width:0}.user-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-email{font-size:9.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-nav{padding:16px 10px;flex:1;overflow-y:auto}
+.nav-section-label{font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:0 10px;margin:14px 0 6px}.nav-section-label:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:all .18s;margin-bottom:1px;color:var(--text-sub);font-size:13px;font-weight:500;text-decoration:none;position:relative;border:1px solid transparent}
+.nav-item:hover{background:rgba(245,197,24,.06);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(245,197,24,.04));color:var(--gold);border-color:rgba(245,197,24,.2)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--gold);border-radius:0 3px 3px 0}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border-2)}
+.logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--text-sub);font-size:13px;font-weight:500;transition:all .18s;background:none;border:none;width:100%;font-family:'DM Sans',sans-serif}
+.logout-btn:hover{background:rgba(255,92,92,.1);color:var(--error)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:65px;border-bottom:1px solid var(--border-2);flex-shrink:0;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.hamburger{display:none;background:none;border:1px solid var(--border-2);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;color:var(--text-sub);font-size:16px;flex-shrink:0;transition:all .2s}
+.hamburger:hover{border-color:var(--border);color:var(--gold)}
+.topbar-left h2{font-family:'Playfair Display',serif;font-size:19px;font-weight:700}.topbar-left p{font-size:12px;color:var(--text-sub)}
+.topbar-right{display:flex;gap:8px;flex-shrink:0}
+.tb-btn{height:36px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif}
+.tb-btn.primary{background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;color:var(--navy)}
+.tb-btn.primary:hover{opacity:.88;transform:translateY(-1px)}
+.tb-btn.outline{background:transparent;border:1px solid var(--border);color:var(--text-sub)}
+.tb-btn.outline:hover{border-color:var(--gold);color:var(--gold)}
+.content{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.content::-webkit-scrollbar{width:4px}.content::-webkit-scrollbar-thumb{background:var(--navy-4);border-radius:2px}
+#sideOverlay{display:none;position:fixed;inset:0;background:rgba(6,14,30,.72);z-index:199;backdrop-filter:blur(3px)}
+#sideOverlay.open{display:block}
+/* HERO */
+.sav-hero{background:linear-gradient(135deg,var(--navy-3) 0%,var(--navy-4) 50%,#1A3060 100%);border:1px solid var(--border);border-radius:22px;padding:26px;display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:20px;position:relative;overflow:hidden}
+.sav-hero::before{content:'';position:absolute;top:-70px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,24,.09),transparent 65%);pointer-events:none}
+.sav-hero::after{content:'🏦';position:absolute;right:24px;bottom:14px;font-size:68px;opacity:.07;pointer-events:none}
+.sh-divider{background:rgba(255,255,255,.08);border-radius:1px}
+.sh-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-sub);margin-bottom:7px}
+.sh-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);letter-spacing:-1px;line-height:1;margin-bottom:5px}
+.sh-sub{font-size:11px;color:var(--text-sub)}
+.gp-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text-sub);margin-bottom:7px}
+.gp-bar-tr{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.gp-bar-fl{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));box-shadow:0 0 10px rgba(245,197,24,.3);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.mstones{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.mstone{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.mstone.done{background:rgba(245,197,24,.14);color:var(--gold);border:1px solid rgba(245,197,24,.28)}
+.mstone.soon{background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid var(--border-2)}
+.streak-dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.s-dot{width:25px;height:25px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;transition:transform .15s;cursor:default}
+.s-dot:hover{transform:scale(1.12)}
+.s-dot.saved{background:rgba(245,197,24,.18);color:var(--gold);border:1px solid rgba(245,197,24,.28)}
+.s-dot.future{background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid var(--border-2)}
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-card{background:var(--card-bg);border:1px solid var(--border-2);border-radius:15px;padding:17px;transition:border-color .2s,transform .2s;animation:cardIn .45s ease both}
+.stat-card:hover{border-color:var(--border);transform:translateY(-2px)}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.sc-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:9px}
+.sc-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.sc-lbl{font-size:11px;color:var(--text-sub)}
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.card{background:var(--card-bg);border:1px solid var(--border-2);border-radius:18px;padding:22px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700}
+.card-action{font-size:12px;color:var(--gold);cursor:pointer;font-weight:500;background:none;border:none}
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:150px;padding-top:14px}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.bc-wrap{flex:1;width:100%;display:flex;align-items:flex-end}
+.bc-bar{width:100%;border-radius:5px 5px 0 0;position:relative;min-height:3px;cursor:pointer;transition:filter .18s}
+.bc-bar:hover{filter:brightness(1.15)}
+.bc-tip{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--navy-4);border:1px solid var(--border);border-radius:7px;padding:4px 9px;font-size:10px;font-weight:600;color:var(--text);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s}
+.bc-bar:hover .bc-tip{opacity:1}
+.bc-month{font-size:9px;color:var(--text-sub)}
+.chart-ax{display:flex;justify-content:space-between;border-top:1px solid var(--border-2);padding-top:7px;margin-top:4px;font-size:9px;color:var(--text-dim)}
+/* HISTORY */
+.hist-table{width:100%;border-collapse:collapse}
+.hist-table th{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:0 0 10px;text-align:left;border-bottom:1px solid var(--border-2)}
+.hist-table th:last-child{text-align:right}
+.h-row{border-bottom:1px solid var(--border-2);transition:background .12s}
+.h-row:hover{background:rgba(245,197,24,.03)}.h-row:last-child{border-bottom:none}
+.hist-table td{padding:10px 0;font-size:12.5px;vertical-align:middle}
+.hist-table td:last-child{text-align:right}
+.h-cell{display:flex;align-items:center;gap:9px}
+.h-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.h-nm{font-weight:500;color:var(--text)}.h-sub{font-size:10px;color:var(--text-sub);margin-top:1px}
+.h-amt{font-weight:600;color:var(--success)}
+/* GOALS */
+.goal-card{background:var(--navy-3);border:1px solid var(--border-2);border-radius:13px;padding:14px;transition:border-color .2s;margin-bottom:10px}
+.goal-card:hover{border-color:var(--border)}
+.goal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.goal-left{display:flex;align-items:center;gap:9px}
+.goal-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.goal-nm{font-size:12.5px;font-weight:600;color:var(--text)}.goal-tgt{font-size:10px;color:var(--text-sub)}
+.goal-pct{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.goal-bar-tr{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:7px}
+.goal-bar-fl{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.goal-foot{display:flex;justify-content:space-between;font-size:10px;color:var(--text-sub)}
+.goal-foot strong{color:var(--text)}
+.add-goal-btn{width:100%;padding:11px;border:1px dashed rgba(245,197,24,.25);border-radius:13px;background:rgba(245,197,24,.03);color:var(--text-sub);font-family:'DM Sans',sans-serif;font-size:12.5px;cursor:pointer;transition:all .2s;margin-top:2px}
+.add-goal-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(245,197,24,.06)}
+/* BANK CARD */
+.bank-card{background:linear-gradient(135deg,var(--navy-3),var(--navy-4));border:1px solid var(--border);border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.bank-card::before{content:'';position:absolute;bottom:-28px;right:-28px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,24,.1),transparent 70%)}
+.bk-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-sub);margin-bottom:7px}
+.bk-amt{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--gold);letter-spacing:-1px;margin-bottom:4px}
+.bk-sub{font-size:11px;color:var(--text-sub);margin-bottom:14px;line-height:1.5}
+.bk-acct{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid var(--border-2);border-radius:11px;padding:10px;margin-bottom:12px}
+.bk-nm{font-size:12.5px;font-weight:600;color:var(--text)}.bk-no{font-size:10px;color:var(--text-sub)}
+.bk-btns{display:flex;gap:9px}
+.bk-btn{flex:1;padding:10px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.bk-btn.pri{background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;color:var(--navy)}.bk-btn.pri:hover{opacity:.88}
+.bk-btn.sec{background:transparent;border:1px solid var(--border);color:var(--text-sub)}.bk-btn.sec:hover{border-color:var(--gold);color:var(--gold)}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(6,14,30,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .25s;padding:16px}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--navy-3);border:1px solid var(--border);border-radius:20px;padding:30px;width:100%;max-width:440px;transform:translateY(14px);transition:transform .25s}
+.modal-ov.open .modal-box{transform:translateY(0)}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--text-sub);margin-bottom:20px}
+.mf{margin-bottom:14px}.mf label{display:block;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-sub);margin-bottom:6px}
+.mi,.ms{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+.mi:focus,.ms:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,24,.1)}.mi::placeholder{color:var(--text-dim)}.ms option{background:var(--navy-3)}
+.mrow{display:flex;gap:12px}.mrow .mf{flex:1}
+.m-actions{display:flex;gap:9px;margin-top:18px}
+.mbtn-ok{flex:1;padding:12px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;border-radius:10px;color:var(--navy);font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.mbtn-ok:hover{opacity:.88}
+.mbtn-cancel{padding:12px 16px;background:transparent;border:1px solid var(--border-2);border-radius:10px;color:var(--text-sub);font-family:'DM Sans',sans-serif;font-size:13.5px;cursor:pointer;transition:all .2s}
+.mbtn-cancel:hover{border-color:var(--error);color:var(--error)}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);padding:12px 24px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.ok{background:var(--success);color:#fff}.toast.err{background:var(--error);color:#fff}.toast.info{background:var(--gold);color:var(--navy)}
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.sav-hero{grid-template-columns:1fr;gap:16px}.sh-divider{display:none}}
+@media(max-width:860px){.sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.4)}.sidebar.open{transform:translateX(0)}.sb-close{display:flex!important}.hamburger{display:flex!important}.topbar{padding:0 16px}.content{padding:16px}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.stat-grid{grid-template-columns:1fr}.mrow{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="brand-row"><div class="brand-icon">💰</div><div><div class="brand-label">Budget<span>Ease</span> UG</div><div class="brand-sub">Smart Budgeting</div></div><button class="sb-close" id="sb-close">✕</button></div></div>
+    <div class="user-pill"><div class="user-avatar" id="sb-avatar">JD</div><div class="user-info"><div class="user-name" id="sb-name">Loading...</div><div class="user-email" id="sb-email">...</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="expenseManager.html"><span class="nav-icon">💳</span> Expense Manager</a>
+      <a class="nav-item active" href="savings.html"><span class="nav-icon">🏦</span> Savings</a>
+      <a class="nav-item" href="setting.html"><span class="nav-icon">⚙️</span> Settings</a>
+      <div class="nav-section-label">Quick Pay</div>
+      <a class="nav-item" href="https://faras.app" target="_blank"><span class="nav-icon">🚗</span> FARAS UG</a>
+      <a class="nav-item" href="https://safeboda.com" target="_blank"><span class="nav-icon">🛵</span> SafeBoda</a>
+      <a class="nav-item" href="https://glovoapp.com/ug" target="_blank"><span class="nav-icon">🍔</span> Glovo</a>
+      <a class="nav-item" href="https://jumia.co.ug" target="_blank"><span class="nav-icon">🛒</span> Jumia UG</a>
+      <a class="nav-item" href="https://mtn.co.ug" target="_blank"><span class="nav-icon">📱</span> MTN UG</a>
+      <a class="nav-item" href="https://airtel.co.ug" target="_blank"><span class="nav-icon">📶</span> Airtel UG</a>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="API.logout();window.location.href='BudgetEaseUg.html'"><span class="nav-icon">🚪</span> Sign Out</button></div>
+  </aside>
+  <div id="sideOverlay"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><button class="hamburger" id="hamburger">☰</button><div><h2>Savings Tracker 🏦</h2><p>Monitor your auto-savings, goals and history</p></div></div>
+      <div class="topbar-right">
+        <button class="tb-btn outline" onclick="openGoalModal()">＋ New Goal</button>
+        <button class="tb-btn primary" onclick="showToast('💸 Manual deposit recorded!','ok')">＋ Deposit</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- HERO -->
+      <div class="sav-hero">
+        <div>
+          <div class="sh-lbl">Total Saved</div>
+          <div class="sh-val">UGX 1,750,000</div>
+          <div class="sh-sub" style="margin-bottom:14px">Across 7 months of saving</div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <div style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:9px;padding:7px 12px"><div style="font-size:9px;color:var(--text-sub);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Monthly Rate</div><div style="font-size:14px;font-weight:700;color:var(--success)">10% Auto</div></div>
+            <div style="background:rgba(245,197,24,.08);border:1px solid var(--border);border-radius:9px;padding:7px 12px"><div style="font-size:9px;color:var(--text-sub);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">This Month</div><div style="font-size:14px;font-weight:700;color:var(--gold)" id="sav-this-month">UGX 0</div></div>
+          </div>
+        </div>
+        <div class="sh-divider"></div>
+        <div>
+          <div style="margin-bottom:14px">
+            <div class="gp-lbl"><span>Annual Goal Progress</span><strong style="color:var(--gold)">58%</strong></div>
+            <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px">UGX 1,750,000 of UGX 3,000,000</div>
+            <div class="gp-bar-tr"><div class="gp-bar-fl" style="width:58%"></div></div>
+          </div>
+          <div class="mstones">
+            <span class="mstone done">✓ UGX 500K</span><span class="mstone done">✓ UGX 1M</span><span class="mstone done">✓ UGX 1.5M</span><span class="mstone soon">UGX 2M</span><span class="mstone soon">UGX 3M</span>
+          </div>
+        </div>
+        <div class="sh-divider"></div>
+        <div>
+          <div class="sh-lbl">Savings Streak</div>
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);margin-bottom:4px">7 Months 🔥</div>
+          <div class="sh-sub">Consecutive months saved</div>
+          <div class="streak-dots" id="streak-dots"></div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sc-ico" style="background:rgba(245,197,24,.15)">💰</div><div class="sc-val" style="color:var(--gold)" id="s-this">UGX 0</div><div class="sc-lbl">Saved This Month</div></div>
+        <div class="stat-card"><div class="sc-ico" style="background:rgba(52,211,153,.15)">📈</div><div class="sc-val" style="color:var(--success)">UGX 250K</div><div class="sc-lbl">Average / Month</div></div>
+        <div class="stat-card"><div class="sc-ico" style="background:rgba(96,165,250,.15)">🎯</div><div class="sc-val" style="color:#60A5FA" id="goals-num">0</div><div class="sc-lbl">Active Goals</div></div>
+        <div class="stat-card"><div class="sc-ico" style="background:rgba(167,139,250,.15)">⏳</div><div class="sc-val" style="color:#A78BFA">UGX 1.25M</div><div class="sc-lbl">To Annual Goal</div></div>
+      </div>
+
+      <!-- MAIN GRID -->
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <!-- BAR CHART -->
+          <div class="card"><div class="card-hd"><div class="card-title">Monthly Savings History</div></div>
+            <div class="bar-chart" id="bar-chart"></div>
+            <div class="chart-ax"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          </div>
+          <!-- HISTORY -->
+          <div class="card"><div class="card-hd"><div class="card-title">Savings Transactions</div></div>
+            <table class="hist-table"><thead><tr><th>Description</th><th>Month</th><th>Running Total</th><th>Amount</th></tr></thead><tbody id="hist-body"></tbody></table>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="padding:20px"><div class="card-hd"><div class="card-title">Savings Goals 🎯</div><button class="card-action" onclick="openGoalModal()">+ Add</button></div>
+            <div id="goals-list"></div>
+            <button class="add-goal-btn" onclick="openGoalModal()">＋ Add New Goal</button>
+          </div>
+          <div class="bank-card" id="bank-card">
+            <!-- Bank card content will be populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GOAL MODAL -->
+<div class="modal-ov" id="goal-modal" onclick="closeGoalOv(event)">
+  <div class="modal-box">
+    <div class="modal-title">New Savings Goal 🎯</div>
+    <div class="modal-sub">Set a target and track your progress automatically.</div>
+    <div class="mf"><label>Goal Name</label><input class="mi" id="g-name" placeholder="e.g. New Laptop, Emergency Fund…"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Target Amount (UGX)</label><input class="mi" id="g-target" type="number" placeholder="e.g. 2000000"/></div>
+      <div class="mf"><label>Icon</label><select class="ms" id="g-icon"><option value="🏠">🏠 Home</option><option value="💻">💻 Tech</option><option value="🚗">🚗 Car</option><option value="✈️">✈️ Travel</option><option value="🎓">🎓 Education</option><option value="🛡️">🛡️ Emergency</option><option value="🎯">🎯 General</option></select></div>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Color</label><select class="ms" id="g-color"><option value="#F5C518">🟡 Gold</option><option value="#60A5FA">🔵 Blue</option><option value="#34D399">🟢 Green</option><option value="#F472B6">🩷 Pink</option><option value="#A78BFA">🟣 Purple</option></select></div>
+      <div class="mf"><label>Deadline</label><input class="mi" id="g-deadline" type="date"/></div>
+    </div>
+    <div class="m-actions"><button class="mbtn-cancel" onclick="closeGoal()">Cancel</button><button class="mbtn-ok" onclick="saveGoal()">✓ Create Goal</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script src="flutterwave.js"></script>
+<script>
+API.requireAuth();
+API.seedDefaults();
+
+const SAV_HISTORY=[
+  {month:'Sep 2025',amount:250000,running:250000},{month:'Oct 2025',amount:250000,running:500000},
+  {month:'Nov 2025',amount:250000,running:750000},{month:'Dec 2025',amount:250000,running:1000000},
+  {month:'Jan 2026',amount:250000,running:1250000},{month:'Feb 2026',amount:250000,running:1500000},
+  {month:'Mar 2026',amount:250000,running:1750000},
+];
+const BAR_DATA=[250,250,250,250,250,250,250,0,0,0,0,0];
+
+function income(){ return parseFloat((API.currentUser()||{}).income||0)||2500000; }
+
+function init(){
+  initMobileSidebar(); fillSidebarUser();
+  const sav=income()*.10;
+  document.getElementById('s-this').textContent=fmtS(sav);
+  document.getElementById('sav-this-month').textContent=fmtS(sav);
+  document.getElementById('goals-num').textContent=API.getGoals().length;
+  renderStreak(); renderBarChart(); renderHistory(); renderGoals(); renderBankCard();
+  FlutterwaveIntegration.init(); // Initialize Flutterwave
+}
+
+function renderStreak(){
+  const labs=['S','O','N','D','J','F','M','A','M','J','J','A'];
+  document.getElementById('streak-dots').innerHTML=labs.map((m,i)=>`<div class="s-dot ${i<7?'saved':'future'}" title="${m}">${i<7?'✓':m}</div>`).join('');
+}
+
+function renderBarChart(){
+  const max=Math.max(...BAR_DATA,1);
+  document.getElementById('bar-chart').innerHTML=BAR_DATA.map((v,i)=>{
+    const h=v>0?Math.max(5,Math.round(v/max*140)):3;
+    const col=v>0?'linear-gradient(to top,var(--gold-dim),var(--gold))':'rgba(255,255,255,.06)';
+    return `<div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:${h}px;background:${col}">${v>0?`<div class="bc-tip">UGX ${(v*1000).toLocaleString()}</div>`:''}</div></div></div>`;
+  }).join('');
+}
+
+function renderHistory(){
+  document.getElementById('hist-body').innerHTML=[...SAV_HISTORY].reverse().map(h=>`
+    <tr class="h-row">
+      <td><div class="h-cell"><div class="h-ico" style="background:rgba(245,197,24,.15)">🏦</div><div><div class="h-nm">Auto 10% Savings</div><div class="h-sub">Monthly deposit</div></div></div></td>
+      <td style="font-size:11px;color:var(--text-sub)">${h.month}</td>
+      <td style="font-size:12px;color:var(--text-sub)">${fmt(h.running)}</td>
+      <td class="h-amt">+ ${fmt(h.amount)}</td>
+    </tr>`).join('');
+}
+
+function renderGoals(){
+  const goals=API.getGoals();
+  document.getElementById('goals-num').textContent=goals.length;
+  const el=document.getElementById('goals-list');
+  if(!goals.length){el.innerHTML='<div style="text-align:center;color:var(--text-sub);font-size:12px;padding:14px 0">No goals yet. Add one above!</div>';return;}
+  const mthly=income()*.10;
+  el.innerHTML=goals.map(g=>{
+    const pct=Math.min(100,Math.round(g.saved/g.target*100));
+    const rem=Math.max(0,g.target-g.saved);
+    const months=rem>0?Math.ceil(rem/mthly):0;
+    return `<div class="goal-card">
+      <div class="goal-hd"><div class="goal-left"><div class="goal-ico" style="background:${g.color}22">${g.icon}</div><div><div class="goal-nm">${g.name}</div><div class="goal-tgt">Target: ${fmt(g.target)}</div></div></div>
+      <span class="goal-pct" style="color:${g.color};background:${g.color}18">${pct}%</span></div>
+      <div class="goal-bar-tr"><div class="goal-bar-fl" style="width:${pct}%;background:linear-gradient(90deg,${g.color}88,${g.color})"></div></div>
+      <div class="goal-foot"><span>Saved: <strong>${fmt(g.saved)}</strong></span><span>${months>0?months+' mo left':'✓ Complete!'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function openGoalModal(){
+  const d=new Date(); d.setFullYear(d.getFullYear()+1);
+  document.getElementById('g-deadline').value=d.toISOString().split('T')[0];
+  document.getElementById('goal-modal').classList.add('open');
+}
+function closeGoal(){document.getElementById('goal-modal').classList.remove('open');}
+function closeGoalOv(ev){if(ev.target===document.getElementById('goal-modal'))closeGoal();}
+function renderBankCard() {
+  const accounts = getLinkedAccounts();
+  const cardEl = document.getElementById('bank-card');
+
+  if (accounts.length === 0) {
+    cardEl.innerHTML = `
+      <div class="bk-lbl">No Linked Bank Account</div>
+      <div class="bk-sub">Link your bank account to enable auto-savings</div>
+      <div style="text-align:center;padding:20px 0">
+        <button class="bk-btn pri" onclick="window.location.href='setting.html'">🔗 Link Bank Account</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Use primary account or first account
+  const primaryAccount = accounts.find(acc => acc.isPrimary) || accounts[0];
+  const balance = FlutterwaveIntegration.getBalance(primaryAccount.id);
+
+  cardEl.innerHTML = `
+    <div class="bk-lbl">Linked Bank Account</div>
+    <div class="bk-amt">${fmt(balance)}</div>
+    <div class="bk-sub">Auto-deposited every month to your linked account</div>
+    <div class="bk-acct">
+      <span style="font-size:20px">${primaryAccount.emoji}</span>
+      <div>
+        <div class="bk-nm">${primaryAccount.name}</div>
+        <div class="bk-no">${primaryAccount.accountNumber}</div>
+      </div>
+    </div>
+    <div class="bk-btns">
+      <button class="bk-btn pri" onclick="initiateWithdrawal(${balance})">Withdraw</button>
+      <button class="bk-btn sec" onclick="window.location.href='setting.html'">Change Bank</button>
+    </div>
+  `;
+}
+
+function initiateWithdrawal(balance) {
+  const amount = prompt('Enter withdrawal amount (UGX):', Math.min(balance, 500000));
+  if (amount && parseFloat(amount) > 0) {
+    FlutterwaveIntegration.makePayment(parseFloat(amount), 'Savings Withdrawal', 'primary');
+  }
+}
+
+function getLinkedAccounts() {
+  const u = API.currentUser();
+  if (!u) return [];
+  return DB.get('linked_accounts_' + u.id, []);
+}
+
+init();
+</script>
+</body>
+</html>

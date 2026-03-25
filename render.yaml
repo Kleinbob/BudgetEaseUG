@@ -1,0 +1,18 @@
+# Render Deployment Configuration
+# This file tells Render how to deploy your app
+
+services:
+  - type: web
+    name: budgetease-ug
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: /opt/render/project/src/budgetease.db
+      - key: ALLOWED_ORIGINS
+        value: https://budgetease-ug.onrender.com
